@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07131f" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23091b29'/%3E%3Cpath d='m20 6 3.5 10.5L34 20l-10.5 3.5L20 34l-3.5-10.5L6 20l10.5-3.5z' fill='%238df0d0'/%3E%3C/svg%3E" />
+  <title>Starling — Drift Protocol</title>
+  <style>
+    :root { color-scheme: dark; --ink:#f4f3e8; --muted:#9aa8b2; --line:rgba(207,230,232,.12); --mint:#8df0d0; --gold:#ffd27a; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(ellipse at 50% -20%,#19374a 0,#0a1c2a 40%,#07131f 75%); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button { font:inherit; }
+    .shell { max-width:1100px; margin:0 auto; padding:24px 28px 20px; }
+    .topline { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:11px; font-size:12px; font-weight:800; letter-spacing:.19em; text-transform:uppercase; color:#d5e0dc; }
+    .brand-mark { width:27px; height:27px; display:grid; place-items:center; border:1px solid rgba(141,240,208,.42); border-radius:9px; color:var(--mint); transform:rotate(-8deg); }
+    .top-note { color:#718490; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+    .intro { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin:0 2px 18px; }
+    .eyebrow { color:var(--mint); text-transform:uppercase; font-size:10px; font-weight:800; letter-spacing:.22em; margin-bottom:8px; }
+    h1 { margin:0; font-size:clamp(28px,4vw,42px); line-height:1; letter-spacing:-.055em; font-weight:740; }
+    .intro-copy { color:#9caeb6; font-size:13px; line-height:1.55; margin:10px 0 0; max-width:440px; }
+    .best { text-align:right; min-width:112px; padding-bottom:2px; }
+    .best-label { display:block; font-size:9px; color:#728792; letter-spacing:.18em; font-weight:800; }
+    .best-value { color:var(--gold); font-variant-numeric:tabular-nums; font-size:22px; font-weight:750; margin-top:3px; }
+    .game-shell { position:relative; border:1px solid rgba(190,224,225,.16); border-radius:18px; padding:9px; background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012)); box-shadow:0 28px 80px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.07); }
+    .game-stage { position:relative; width:100%; overflow:hidden; border-radius:11px; aspect-ratio:1000/620; background:#06121e; }
+    canvas { display:block; width:100%; height:100%; }
+    .hud { position:absolute; z-index:2; inset:15px 17px auto; display:flex; align-items:flex-start; justify-content:space-between; pointer-events:none; }
+    .hud-left,.hud-right { display:flex; gap:8px; }
+    .hud-chip { min-width:82px; padding:8px 11px 7px; background:rgba(5,17,28,.68); border:1px solid rgba(188,220,224,.13); border-radius:9px; backdrop-filter:blur(8px); }
+    .hud-label { display:block; font-size:8px; color:#81949c; text-transform:uppercase; letter-spacing:.17em; font-weight:800; }
+    .hud-value { display:block; font-size:15px; line-height:1.25; font-weight:750; font-variant-numeric:tabular-nums; margin-top:3px; }
+    .lives { color:#ff9c91; letter-spacing:2px; }
+    .pause-btn { pointer-events:auto; border:1px solid rgba(188,220,224,.18); background:rgba(5,17,28,.72); color:#c8d6d5; border-radius:9px; width:37px; height:37px; cursor:pointer; display:grid; place-items:center; transition:.2s; }
+    .pause-btn:hover { border-color:var(--mint); color:var(--mint); }
+    .overlay { position:absolute; z-index:3; inset:0; display:grid; place-items:center; background:linear-gradient(90deg,rgba(4,15,24,.23),rgba(4,15,24,.58),rgba(4,15,24,.23)); backdrop-filter:blur(2px); transition:opacity .25s,visibility .25s; }
+    .overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+    .dialog { width:min(440px,calc(100% - 34px)); text-align:center; padding:24px 24px 22px; border:1px solid rgba(193,232,224,.2); border-radius:17px; background:linear-gradient(150deg,rgba(17,42,55,.92),rgba(7,22,34,.94)); box-shadow:0 22px 65px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.07); }
+    .dialog-kicker { color:var(--mint); font-weight:800; letter-spacing:.22em; font-size:9px; text-transform:uppercase; }
+    .dialog h2 { font-size:clamp(28px,5vw,39px); letter-spacing:-.055em; line-height:1.02; margin:11px 0 9px; }
+    .dialog p { color:#afbec1; font-size:13px; line-height:1.65; margin:0 auto 18px; max-width:330px; }
+    .primary { border:0; background:var(--mint); color:#09221f; padding:12px 21px; min-width:156px; border-radius:9px; font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; box-shadow:0 5px 20px rgba(90,237,197,.16); transition:transform .16s,background .16s; }
+    .primary:hover { transform:translateY(-2px); background:#b1ffe5; }
+    .dialog-tip { margin-top:15px; color:#758a91; font-size:10px; }
+    .bottom-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 5px 0; color:#82949c; font-size:10px; letter-spacing:.055em; }
+    .keys { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+    kbd { min-width:22px; text-align:center; padding:4px 6px; border:1px solid rgba(190,220,220,.19); border-radius:5px; background:rgba(255,255,255,.035); color:#cbd6d3; font:700 9px ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .bottom-note { text-align:right; }
+    .touch-controls { display:none; }
+    @media (max-width:640px) {
+      .shell { padding:15px 12px 14px; }
+      .topline { margin-bottom:17px; }
+      .top-note { font-size:9px; }
+      .intro { margin-bottom:14px; align-items:flex-end; }
+      .intro-copy { font-size:11px; max-width:280px; margin-top:7px; }
+      .best { min-width:68px; }
+      .best-value { font-size:18px; }
+      .game-shell { border-radius:13px; padding:5px; }
+      .game-stage { border-radius:9px; aspect-ratio: 1 / 1.02; }
+      .hud { inset:8px 8px auto; }
+      .hud-chip { min-width:63px; padding:6px 7px; border-radius:7px; }
+      .hud-label { font-size:7px; }
+      .hud-value { font-size:12px; }
+      .pause-btn { width:31px; height:31px; }
+      .bottom-row { padding-top:10px; align-items:flex-start; font-size:9px; }
+      .bottom-note { display:none; }
+      .touch-controls { display:flex; justify-content:center; gap:10px; padding-top:12px; }
+      .touch-btn { width:50px; height:42px; border:1px solid rgba(190,220,220,.2); border-radius:12px; color:#d2e3dd; background:rgba(255,255,255,.045); touch-action:none; }
+      .touch-btn:active { background:rgba(141,240,208,.22); border-color:var(--mint); }
+      .touch-btn.boost { width:100px; color:var(--mint); font-weight:800; font-size:10px; letter-spacing:.1em; }
+      .dialog { padding:20px 17px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topline"><div class="brand"><span class="brand-mark">✦</span> Starling / Flight Systems</div><div class="top-note">Sector 07 &nbsp;·&nbsp; Drift protocol</div></header>
+    <section class="intro"><div><div class="eyebrow">A small game of staying alive</div><h1>Find your orbit.</h1><p class="intro-copy">Thread the debris field. Gather starlight. Keep your little ship moving.</p></div><div class="best"><span class="best-label">PERSONAL BEST</span><div class="best-value" id="bestScore">000000</div></div></section>
+    <section class="game-shell" aria-label="Starling arcade game">
+      <div class="game-stage" id="stage">
+        <canvas id="game" width="1000" height="620" aria-label="Game area. Move with arrow keys or WASD, collect glowing shards, and avoid asteroids."></canvas>
+        <div class="hud">
+          <div class="hud-left"><div class="hud-chip"><span class="hud-label">Score</span><span class="hud-value" id="score">000000</span></div><div class="hud-chip"><span class="hud-label">Starlight</span><span class="hud-value" id="shards">◇ 00</span></div></div>
+          <div class="hud-right"><div class="hud-chip"><span class="hud-label">Hull</span><span class="hud-value lives" id="lives">● ● ●</span></div><button class="pause-btn" id="pause" aria-label="Pause game" title="Pause (P)">Ⅱ</button></div>
+        </div>
+        <div class="overlay" id="overlay"><div class="dialog"><div class="dialog-kicker" id="dialogKicker">Pilot, are you ready?</div><h2 id="dialogTitle">Drift into<br>the unknown.</h2><p id="dialogText">One ship. Three chances. Collect starlight to build your score and pulse away nearby danger.</p><button class="primary" id="mainAction">Launch mission</button><div class="dialog-tip" id="dialogTip">Move: WASD / arrows &nbsp; · &nbsp; Pulse: Space</div></div></div>
+      </div>
+    </section>
+    <div class="bottom-row"><div class="keys"><span>FLIGHT</span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>or</span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd><span>·</span><kbd>SPACE</kbd><span>pulse</span></div><div class="bottom-note">Collect ✦ shards &nbsp;·&nbsp; three hull hits end the run</div></div>
+    <div class="touch-controls" aria-label="Touch controls"><button class="touch-btn" data-key="ArrowLeft" aria-label="Move left">←</button><button class="touch-btn" data-key="ArrowUp" aria-label="Move up">↑</button><button class="touch-btn" data-key="ArrowDown" aria-label="Move down">↓</button><button class="touch-btn" data-key="ArrowRight" aria-label="Move right">→</button><button class="touch-btn boost" data-key="Space">PULSE</button></div>
+  </main>
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const stage = document.getElementById('stage');
+  const overlay = document.getElementById('overlay');
+  const title = document.getElementById('dialogTitle');
+  const kicker = document.getElementById('dialogKicker');
+  const text = document.getElementById('dialogText');
+  const action = document.getElementById('mainAction');
+  const tip = document.getElementById('dialogTip');
+  const scoreEl = document.getElementById('score');
+  const shardsEl = document.getElementById('shards');
+  const livesEl = document.getElementById('lives');
+  const bestEl = document.getElementById('bestScore');
+  const pauseButton = document.getElementById('pause');
+  const keys = new Set();
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  let W = 1000, H = 620, dpr = 1, scale = 1;
+  let mode = 'ready', lastTime = 0, elapsed = 0, score = 0, shards = 0, lives = 3;
+  let ship, rocks = [], gems = [], particles = [], stars = [], pulse = null;
+  let rockTimer = 0, gemTimer = 1.4, flash = 0, pointer = null;
+  let best = 0;
+  try { best = Number(localStorage.getItem('starling-best') || 0); } catch (_) {}
+  bestEl.textContent = String(best).padStart(6, '0');
+
+  function resize() {
+    const rect = stage.getBoundingClientRect();
+    const oldW = W, oldH = H;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, rect.width); H = Math.max(1, rect.height); scale = W / 1000;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!ship) ship = {x:W*.24,y:H*.5,vx:0,vy:0,invuln:0,tilt:0};
+    if (ship) { ship.x = ship.x / oldW * W; ship.y = ship.y / oldH * H; }
+    if (!stars.length) {
+      stars = Array.from({length:105}, () => ({x:rand(0,W), y:rand(0,H), z:rand(.3,1), tw:rand(0,6.3), r:rand(.45,1.5)}));
+    } else {
+      stars.forEach(s => { s.x = s.x / oldW * W; s.y = s.y / oldH * H; });
+    }
+  }
+  new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+  resize();
+
+  function updateHud() {
+    scoreEl.textContent = String(Math.floor(score)).padStart(6, '0');
+    shardsEl.textContent = `◇ ${String(shards).padStart(2, '0')}`;
+    livesEl.textContent = Array.from({length:3}, (_,i) => i < lives ? '●' : '○').join(' ');
+    bestEl.textContent = String(best).padStart(6, '0');
+  }
+  function showOverlay(kind) {
+    overlay.classList.remove('hidden');
+    if (kind === 'ready') {
+      kicker.textContent = 'Pilot, are you ready?'; title.innerHTML = 'Drift into<br>the unknown.';
+      text.textContent = 'One ship. Three chances. Collect starlight to build your score and pulse away nearby danger.';
+      action.textContent = 'Launch mission'; tip.textContent = 'Move: WASD / arrows  ·  Pulse: Space';
+    } else if (kind === 'paused') {
+      kicker.textContent = 'Autopilot engaged'; title.innerHTML = 'Take a breath.';
+      text.textContent = 'The field is holding. Your run will be right here when you are ready.';
+      action.textContent = 'Resume flight'; tip.textContent = 'Press P or Escape to continue';
+    } else {
+      kicker.textContent = 'Mission complete'; title.innerHTML = 'The stars<br>keep score.';
+      text.textContent = `You brought home ${Math.floor(score).toLocaleString()} points and ${shards} starlight ${shards === 1 ? 'shard' : 'shards'}. Ready for another run?`;
+      action.textContent = 'Fly again'; tip.textContent = 'Your best score is saved on this device';
+    }
+  }
+  function newRun() {
+    score = 0; shards = 0; lives = 3; elapsed = 0; rockTimer = .35; gemTimer = 1.5;
+    rocks = []; gems = []; particles = []; pulse = null; flash = 0;
+    ship = {x:W*.24, y:H*.5, vx:0, vy:0, invuln:0, tilt:0};
+    mode = 'running'; overlay.classList.add('hidden'); updateHud(); lastTime = performance.now();
+  }
+  function pause() {
+    if (mode === 'running') { mode = 'paused'; showOverlay('paused'); }
+    else if (mode === 'paused') { mode = 'running'; overlay.classList.add('hidden'); lastTime = performance.now(); }
+  }
+  action.addEventListener('click', () => mode === 'paused' ? pause() : newRun());
+  pauseButton.addEventListener('click', () => { if (mode === 'running' || mode === 'paused') pause(); });
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (['arrowup','arrowdown','arrowleft','arrowright',' ','escape'].includes(k)) e.preventDefault();
+    keys.add(k);
+    if ((k === 'p' || k === 'escape') && (mode === 'running' || mode === 'paused')) pause();
+    if ((k === ' ' || k === 'spacebar') && mode === 'running') usePulse();
+    if ((k === 'enter' || k === ' ') && mode === 'ready') newRun();
+    if ((k === 'enter' || k === ' ') && mode === 'gameover') newRun();
+  });
+  window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+  window.addEventListener('blur', () => { keys.clear(); if (mode === 'running') pause(); });
+  document.querySelectorAll('.touch-btn').forEach(button => {
+    const key = button.dataset.key.toLowerCase();
+    button.addEventListener('pointerdown', e => { e.preventDefault(); keys.add(key); button.setPointerCapture(e.pointerId); if (key === 'space' && mode === 'running') usePulse(); });
+    const release = e => { e.preventDefault(); keys.delete(key); };
+    button.addEventListener('pointerup', release); button.addEventListener('pointercancel', release); button.addEventListener('lostpointercapture', () => keys.delete(key));
+  });
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || mode !== 'running') return;
+    pointer = {id:e.pointerId, ...pointerPosition(e)}; stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', e => { if (pointer && pointer.id === e.pointerId) Object.assign(pointer, pointerPosition(e)); });
+  stage.addEventListener('pointerup', e => { if (pointer && pointer.id === e.pointerId) pointer = null; });
+  stage.addEventListener('pointercancel', () => pointer = null);
+  function pointerPosition(e) { const r = canvas.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H}; }
+
+  function usePulse() {
+    if (mode !== 'running' || shards < 3 || pulse) return;
+    shards -= 3; pulse = {r:12*scale, max:350*scale, hit:new Set()};
+    burst(ship.x, ship.y, '#8df0d0', 22); updateHud();
+  }
+  function burst(x, y, color, count=10) {
+    for (let i=0;i<count;i++) {
+      const a = rand(0,Math.PI*2), speed = rand(35,210)*scale;
+      particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:rand(.35,.8),max:.8,r:rand(1,3)*scale,color});
+    }
+  }
+  function addRock() {
+    const r = rand(15,31)*scale, fromTop = Math.random() < .18;
+    const x = fromTop ? rand(r,W-r) : W+r;
+    const y = fromTop ? -r : rand(38*scale,H-26*scale);
+    const speed = rand(115,185)*scale*(1+Math.min(elapsed/55,.9));
+    const angle = rand(-.23,.23);
+    const points = Array.from({length:10}, () => rand(.73,1.22));
+    rocks.push({x,y,r,vx:-Math.cos(angle)*speed,vy:(fromTop?rand(38,95):Math.sin(angle)*speed)+rand(-18,18)*scale,rot:rand(0,6.3),spin:rand(-1.1,1.1),points});
+  }
+  function addGem() {
+    const y = rand(65*scale,H-55*scale);
+    gems.push({x:W+15*scale,y,r:11*scale,vy:rand(-13,13)*scale,phase:rand(0,6.3)});
+  }
+  function update(dt) {
+    stars.forEach(s => { s.x -= (10+s.z*27)*scale*dt; s.tw += dt*1.7; if(s.x < -3) {s.x=W+3;s.y=rand(0,H);} });
+    if (mode !== 'running') return;
+    elapsed += dt; score += dt*(10 + Math.min(elapsed*.24,15));
+    rockTimer -= dt; gemTimer -= dt;
+    if (rockTimer <= 0) { addRock(); rockTimer = Math.max(.31, .88-elapsed*.006)+rand(-.12,.18); }
+    if (gemTimer <= 0) { addGem(); gemTimer = rand(2.7,4.2); }
+    const acceleration = 940*scale;
+    let ix = (keys.has('arrowright')||keys.has('d')?1:0) - (keys.has('arrowleft')||keys.has('a')?1:0);
+    let iy = (keys.has('arrowdown')||keys.has('s')?1:0) - (keys.has('arrowup')||keys.has('w')?1:0);
+    if(pointer) { const dx=pointer.x-ship.x,dy=pointer.y-ship.y; ship.vx += clamp(dx*5,-acceleration,acceleration)*dt; ship.vy += clamp(dy*5,-acceleration,acceleration)*dt; }
+    else { if(ix && iy){ix*=.707;iy*=.707;} ship.vx += ix*acceleration*dt; ship.vy += iy*acceleration*dt; }
+    const drag = Math.pow(.001,dt);
+    ship.vx *= drag; ship.vy *= drag;
+    const maxSpeed = 315*scale;
+    const velocity = Math.hypot(ship.vx,ship.vy);
+    if(velocity>maxSpeed){ship.vx=ship.vx/velocity*maxSpeed;ship.vy=ship.vy/velocity*maxSpeed;}
+    ship.x=clamp(ship.x+ship.vx*dt,24*scale,W-25*scale);
+    ship.y=clamp(ship.y+ship.vy*dt,39*scale,H-24*scale);
+    ship.tilt += ((ship.vy/(maxSpeed||1))*.32-ship.tilt)*Math.min(1,dt*7);
+    ship.invuln=Math.max(0,ship.invuln-dt); flash=Math.max(0,flash-dt);
+
+    rocks.forEach(r => { r.x+=r.vx*dt; r.y+=r.vy*dt; r.rot+=r.spin*dt; });
+    gems.forEach(g => { g.x-=145*scale*dt;g.y+=g.vy*dt;g.phase+=dt*3; });
+    if(pulse){pulse.r += 900*scale*dt; for(const r of rocks){ if(!pulse.hit.has(r) && Math.hypot(r.x-ship.x,r.y-ship.y)<pulse.r+r.r*.5){ pulse.hit.add(r);r.dead=true;score+=35;burst(r.x,r.y,'#9bfff0',12); } } if(pulse.r>pulse.max)pulse=null; }
+    for(const g of gems){ if(Math.hypot(g.x-ship.x,g.y-ship.y)<g.r+16*scale){g.dead=true;shards++;score+=80;burst(g.x,g.y,'#ffd27a',14);} }
+    if(ship.invuln<=0){
+      const hit=rocks.find(r=>!r.dead && Math.hypot(r.x-ship.x,r.y-ship.y)<r.r+12*scale);
+      if(hit){hit.dead=true;lives--;ship.invuln=1.35;flash=.2;burst(hit.x,hit.y,'#ff968b',18);burst(ship.x,ship.y,'#ffbd91',14);if(lives<=0)finishRun();}
+    }
+    rocks=rocks.filter(r=>!r.dead && r.x>-r.r*2 && r.y<H+r.r*2 && r.y>-r.r*2);
+    gems=gems.filter(g=>!g.dead&&g.x>-30*scale);
+    particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.15,dt);p.vy*=Math.pow(.15,dt);p.life-=dt;});
+    particles=particles.filter(p=>p.life>0);
+    updateHud();
+  }
+  function finishRun() {
+    mode='gameover';
+    const finalScore=Math.floor(score);
+    if(finalScore>best){best=finalScore;try{localStorage.setItem('starling-best',String(best));}catch(_){}}
+    updateHud();showOverlay('gameover');
+  }
+
+  function drawBackground(t) {
+    const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#081925');bg.addColorStop(.52,'#0a1e2b');bg.addColorStop(1,'#101c2a');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    const glow=ctx.createRadialGradient(W*.67,H*.44,0,W*.67,H*.44,W*.58);glow.addColorStop(0,'rgba(39,112,117,.18)');glow.addColorStop(1,'rgba(7,20,31,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.strokeStyle='rgba(137,205,202,.035)';ctx.lineWidth=1;
+    for(let x=(t*8*scale)%65*scale;x<W;x+=65*scale){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=65*scale){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}ctx.restore();
+    stars.forEach(s=>{const alpha=.26+(.45+.35*Math.sin(s.tw+t))*s.z;ctx.fillStyle=`rgba(205,240,235,${alpha})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r*scale,0,Math.PI*2);ctx.fill();if(s.z>.84){ctx.strokeStyle=`rgba(180,230,222,${alpha*.45})`;ctx.beginPath();ctx.moveTo(s.x-4*scale,s.y);ctx.lineTo(s.x+4*scale,s.y);ctx.stroke();}});
+    const horizon=ctx.createLinearGradient(0,H*.7,0,H);horizon.addColorStop(0,'rgba(16,54,67,0)');horizon.addColorStop(1,'rgba(23,66,73,.14)');ctx.fillStyle=horizon;ctx.fillRect(0,H*.7,W,H*.3);
+  }
+  function drawRock(r) {
+    ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);
+    ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=12*scale;
+    ctx.beginPath();r.points.forEach((v,i)=>{const a=i/r.points.length*Math.PI*2;const x=Math.cos(a)*r.r*v,y=Math.sin(a)*r.r*v;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.closePath();
+    const grad=ctx.createLinearGradient(-r.r,-r.r,r.r,r.r);grad.addColorStop(0,'#50616a');grad.addColorStop(.55,'#263b48');grad.addColorStop(1,'#172a38');ctx.fillStyle=grad;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(175,200,196,.25)';ctx.lineWidth=1.1*scale;ctx.stroke();
+    ctx.globalAlpha=.35;ctx.fillStyle='#8ba09e';ctx.beginPath();ctx.ellipse(-r.r*.16,-r.r*.13,r.r*.23,r.r*.14,.4,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(r.r*.35,r.r*.19,r.r*.1,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+  function drawGem(g,t) {
+    ctx.save();ctx.translate(g.x,g.y+Math.sin(g.phase+t*2)*2.5*scale);ctx.rotate(Math.sin(g.phase)*.18);
+    const glow=ctx.createRadialGradient(0,0,1*scale,0,0,25*scale);glow.addColorStop(0,'rgba(255,208,120,.32)');glow.addColorStop(1,'rgba(255,208,120,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,25*scale,0,Math.PI*2);ctx.fill();
+    ctx.shadowColor='#ffd27a';ctx.shadowBlur=15*scale;ctx.beginPath();ctx.moveTo(0,-g.r);ctx.lineTo(g.r*.72,0);ctx.lineTo(0,g.r);ctx.lineTo(-g.r*.72,0);ctx.closePath();ctx.fillStyle='#ffe2a0';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff4ce';ctx.lineWidth=1*scale;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-g.r*.63);ctx.lineTo(0,g.r*.63);ctx.moveTo(-g.r*.47,0);ctx.lineTo(g.r*.47,0);ctx.strokeStyle='rgba(146,92,42,.35)';ctx.lineWidth=.8*scale;ctx.stroke();ctx.restore();
+  }
+  function drawShip(t) {
+    if(!ship)return;
+    ctx.save();ctx.translate(ship.x,ship.y);ctx.rotate(ship.tilt*.45);
+    if(ship.invuln>0 && Math.floor(t*13)%2===0)ctx.globalAlpha=.38;
+    const flame=9+Math.sin(t*28)*3+Math.min(Math.hypot(ship.vx,ship.vy)/35,7);
+    const glow=ctx.createRadialGradient(-13*scale,0,1*scale,-13*scale,0,35*scale);glow.addColorStop(0,'rgba(88,234,203,.28)');glow.addColorStop(1,'rgba(88,234,203,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(-13*scale,0,35*scale,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.moveTo(-13*scale,-3.5*scale);ctx.lineTo((-18-flame)*scale,0);ctx.lineTo(-13*scale,3.5*scale);ctx.closePath();ctx.fillStyle='#ffbd78';ctx.shadowColor='#ffad68';ctx.shadowBlur=10*scale;ctx.fill();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.moveTo(19*scale,0);ctx.lineTo(-9*scale,-12*scale);ctx.lineTo(-5*scale,-4*scale);ctx.lineTo(-13*scale,0);ctx.lineTo(-5*scale,4*scale);ctx.lineTo(-9*scale,12*scale);ctx.closePath();
+    const hull=ctx.createLinearGradient(0,-12*scale,0,12*scale);hull.addColorStop(0,'#effff4');hull.addColorStop(.48,'#9be9d7');hull.addColorStop(1,'#4baea9');ctx.fillStyle=hull;ctx.shadowColor='rgba(91,239,210,.56)';ctx.shadowBlur=13*scale;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(228,255,242,.85)';ctx.lineWidth=1*scale;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(3*scale,0,5*scale,3.4*scale,0,0,Math.PI*2);ctx.fillStyle='#367b8a';ctx.fill();ctx.strokeStyle='rgba(237,255,239,.65)';ctx.lineWidth=.8*scale;ctx.stroke();
+    ctx.restore();
+  }
+  function draw(t) {
+    drawBackground(t);
+    rocks.forEach(drawRock);gems.forEach(g=>drawGem(g,t));
+    particles.forEach(p=>{ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+    if(pulse){ctx.save();ctx.globalAlpha=clamp(1-pulse.r/pulse.max,0,1)*.7;ctx.strokeStyle='#8df0d0';ctx.lineWidth=3*scale;ctx.shadowColor='#8df0d0';ctx.shadowBlur=17*scale;ctx.beginPath();ctx.arc(ship.x,ship.y,pulse.r,0,Math.PI*2);ctx.stroke();ctx.restore();}
+    drawShip(t);
+    if(flash>0){ctx.fillStyle=`rgba(255,102,92,${flash*1.6})`;ctx.fillRect(0,0,W,H);}
+    if(mode==='ready' && ship){ctx.save();ctx.globalAlpha=.3;ctx.strokeStyle='#8df0d0';ctx.setLineDash([3*scale,8*scale]);ctx.beginPath();ctx.moveTo(ship.x+27*scale,ship.y);ctx.lineTo(W,H*.5);ctx.stroke();ctx.restore();}
+  }
+  function frame(now) {
+    const dt=Math.min(.034,Math.max(0,(now-lastTime)/1000||0));lastTime=now;
+    update(dt);draw(now/1000);requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
